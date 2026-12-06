@@ -1,14 +1,14 @@
 {
-  "name": "Zen — um instante de calma",
-  "short_name": "Zen",
-  "description": "Um pequeno refúgio de calma no seu dia.",
+  "name": "Tempo — Apresentação",
+  "short_name": "Tempo",
+  "description": "Cronômetro silencioso para acompanhar o tempo da sua apresentação.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#fafaf8",
-  "theme_color": "#fafaf8",
+  "orientation": "any",
+  "background_color": "#f4f5f2",
+  "theme_color": "#f4f5f2",
   "icons": [
     {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
