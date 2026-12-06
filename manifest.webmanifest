@@ -1,0 +1,15 @@
+{
+  "name": "Zen — um instante de calma",
+  "short_name": "Zen",
+  "description": "Um pequeno refúgio de calma no seu dia.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101b18",
+  "theme_color": "#101b18",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
