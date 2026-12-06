@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b18">
+<meta name="description" content="Um pequeno refúgio de calma no seu dia.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>Zen — um instante de calma</title>
+<style>
+:root{color-scheme:dark;--bg:#101b18;--mint:#b8d8c4;--soft:#dce9df}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif}
+body{min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#263d34 0%,#182922 37%,#101b18 76%);color:var(--soft);display:grid;place-items:center;padding:24px}
+body:before,body:after{content:"";position:fixed;border:1px solid #b8d8c410;border-radius:50%;width:min(78vw,520px);aspect-ratio:1;pointer-events:none}
+body:after{width:min(105vw,700px);border-color:#b8d8c408}
+main{width:100%;max-width:440px;min-height:calc(100svh - 48px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;text-align:center}
+.brand{position:absolute;top:max(12px,env(safe-area-inset-top));font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#b8d8c49a}
+h1{font-size:clamp(30px,8vw,42px);font-weight:400;letter-spacing:-.045em;margin:0 0 12px;color:#e6f0e8}
+.subtitle{font-size:14px;line-height:1.7;color:#b8c9bd;margin:0 0 54px}
+.orbit{width:218px;height:218px;display:grid;place-items:center;position:relative}
+.orbit:before,.orbit:after{content:"";position:absolute;inset:0;border:1px solid #c1ddca24;border-radius:50%;animation:orbit 12s linear infinite}
+.orbit:after{inset:13px;border-color:#c1ddca18;animation-direction:reverse;animation-duration:18s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.zen-button{position:relative;z-index:1;width:154px;height:154px;border:1px solid #d4ead36b;border-radius:50%;background:radial-gradient(circle at 36% 28%,#557765,#29483a 60%,#1c342a);box-shadow:0 0 0 9px #b8d8c408,0 14px 45px #0005,inset 0 2px 5px #ffffff26;color:#eff8ef;font-size:19px;letter-spacing:.08em;cursor:pointer;transition:transform .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.zen-button:before{content:"";position:absolute;inset:9px;border:1px solid #e0f0e033;border-radius:50%}
+.zen-button:active{transform:scale(.96);box-shadow:0 0 0 5px #b8d8c408,0 8px 25px #0005}
+.zen-button:focus-visible{outline:2px solid var(--mint);outline-offset:8px}
+.hint{margin-top:36px;font-size:12px;letter-spacing:.12em;color:#a8bdb0a8}
+.message{position:absolute;left:50%;bottom:calc(50% + 150px);width:min(310px,85vw);padding:17px 20px;border:1px solid #d4ead32e;border-radius:18px;background:#20352deF;box-shadow:0 14px 50px #0005;color:#edf5ed;font-size:15px;line-height:1.6;opacity:0;pointer-events:none;transform:translate(-50%,18px) scale(.96);backdrop-filter:blur(12px)}
+.message.show{animation:rise 650ms cubic-bezier(.2,.8,.2,1) forwards,sway 3.8s ease-in-out 650ms infinite,fade 900ms ease 5.2s forwards}
+@keyframes rise{to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes sway{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -7px;rotate:1deg}}
+@keyframes fade{to{opacity:0;transform:translate(-50%,-12px) scale(.98)}}
+.message:after{content:"";position:absolute;left:calc(50% - 7px);bottom:-7px;width:13px;height:13px;background:#20352d;border-right:1px solid #d4ead32e;border-bottom:1px solid #d4ead32e;transform:rotate(45deg)}
+.footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));font-size:11px;color:#91a99a75;letter-spacing:.08em}
+.install{position:absolute;top:max(38px,calc(env(safe-area-inset-top) + 28px));right:0;border:1px solid #b8d8c42b;background:#ffffff08;color:#c8ddce;border-radius:99px;padding:9px 13px;font-size:11px;letter-spacing:.04em;display:none}
+.install.visible{display:block}
+@media(max-height:650px){.subtitle{margin-bottom:28px}.orbit{width:180px;height:180px}.zen-button{width:132px;height:132px}.message{bottom:calc(50% + 120px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">um momento para você</div>
+<button class="install" id="install">Instalar app</button>
+<section aria-label="Momento zen">
+<h1>Respire.</h1>
+<p class="subtitle">Você não precisa resolver tudo agora.<br>Permita-se apenas estar aqui.</p>
+<div class="orbit"><button class="zen-button" id="zen" aria-label="Receber uma mensagem zen">zen</button></div>
+<p class="hint">TOQUE PARA RECEBER UM CARINHO</p>
+</section>
+<div class="message" id="message" role="status" aria-live="polite"></div>
+<div class="footer">feito para desacelerar · um toque de cada vez</div>
+</main>
+<script>
+const messages=[
+"Vá com calma. Até a natureza floresce no seu próprio tempo.",
+"Você já chegou longe. Reconheça a beleza do caminho.",
+"Respire fundo. Este instante também merece ser vivido.",
+"Não precisa ser perfeito. Só precisa ser seu.",
+"Que a sua paz seja maior que a pressa do mundo.",
+"Pequenos passos também levam a lugares extraordinários.",
+"Solte os ombros. Descanse a mente. Você está aqui.",
+"Há força na suavidade e coragem em recomeçar.",
+"Hoje, permita que o suficiente seja suficiente.",
+"Você merece a mesma gentileza que oferece ao mundo."
+];
+const button=document.querySelector('#zen'),bubble=document.querySelector('#message');
+let last=-1,hideTimer;
+button.addEventListener('click',()=>{
+ let n;do{n=Math.floor(Math.random()*messages.length)}while(n===last&&messages.length>1);last=n;
+ bubble.classList.remove('show');void bubble.offsetWidth;bubble.textContent=messages[n];bubble.classList.add('show');
+ clearTimeout(hideTimer);hideTimer=setTimeout(()=>bubble.classList.remove('show'),6200);
+ if(navigator.vibrate)navigator.vibrate(12);
+});
+let installPrompt;
+const installButton=document.querySelector('#install');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.classList.add('visible')});
+installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.classList.remove('visible')});
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
