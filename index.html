@@ -4,117 +4,215 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f2">
-<meta name="description" content="Cronômetro silencioso para acompanhar o tempo da sua apresentação.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg">
 <title>Tempo — Apresentação</title>
 <style>
-:root{color-scheme:light;--bg:#f4f5f2;--ink:#20231f;--muted:#92988f;--accent:#d9dfd5;--alert:#f3dfb9;--alert-ink:#67491e;--expired:#ead0cc;--expired-ink:#71352e}
+:root{--bg:#f4f5f2;--ink:#20231f}
+body.warning{--bg:#f3dfb9;--ink:#67491e}
+body.critical,body.over{--bg:#ead0cc;--ink:#71352e}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{height:100svh;overflow:hidden;background:var(--bg);color:var(--ink);transition:background-color 900ms ease,color 900ms ease}
-.app{height:100svh;min-height:100svh;display:grid;grid-template-rows:30% 70%;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom)}
-.top{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.2vh,22px);text-align:center}
-.eyebrow{margin:0;color:var(--muted);font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
-label{font-size:clamp(13px,2vw,15px);color:#747b71;font-weight:400}
-.time-wrap{display:flex;align-items:center;justify-content:center;gap:12px}
-input[type=time]{appearance:none;-webkit-appearance:none;border:0;border-bottom:1px solid #cfd4cb;border-radius:0;background:transparent;color:var(--ink);font-family:inherit;font-size:clamp(27px,6vw,38px);font-weight:500;line-height:1.2;letter-spacing:.04em;padding:5px 2px 9px;text-align:center;outline:none;min-width:150px;transition:border-color .25s}
-input[type=time]:focus{border-color:#6f796c}
-input[type=time]::-webkit-calendar-picker-indicator{opacity:.42;cursor:pointer}
-.clear{border:1px solid #dfe3dc;background:#ffffff70;color:#737a70;border-radius:50%;width:34px;height:34px;font-size:18px;line-height:1;cursor:pointer;display:none}
-.clear.visible{display:grid;place-items:center}
-.main{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;text-align:center;padding-bottom:4vh}
-.timer{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";font-weight:300;letter-spacing:-.075em;line-height:.95;font-size:clamp(54px,19vw,min(24vh,220px));white-space:nowrap;transition:color .8s ease}
-.timer.placeholder{font-size:clamp(46px,12vw,100px);letter-spacing:.02em;color:#c4c9c0}
-.caption{margin-top:clamp(22px,4vh,38px);font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);font-weight:600;transition:color .8s ease}
-body.warning{background:var(--alert);color:var(--alert-ink)}
-body.warning .timer{color:var(--alert-ink)}
-body.warning .caption,body.warning .eyebrow,body.warning label{color:#8d6b38}
-body.warning input[type=time]{color:var(--alert-ink);border-color:#c6a66d}
-body.warning .clear{background:#fff7e8;border-color:#e0c99e;color:#8d6b38}
-body.finished{background:var(--expired);color:var(--expired-ink)}
-body.finished .timer,body.finished .caption,body.finished .eyebrow,body.finished label{color:var(--expired-ink)}
-body.finished input[type=time]{color:var(--expired-ink);border-color:#c99d96}
-@media(min-width:700px){.app{padding-left:6vw;padding-right:6vw}.timer{font-size:min(22vw,27vh,260px)}}
-@media(max-height:560px){.app{grid-template-rows:34% 66%}.top{gap:8px}.main{padding-bottom:1vh}.caption{margin-top:14px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"Segoe UI",sans-serif;transition:background .9s,color .9s}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:1px solid #8886;border-radius:99px;padding:10px 18px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.3}
+.app{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(14px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px}
+#timer{font-size:min(19vw,34vh,280px);font-weight:300;letter-spacing:-.06em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+#slide{font-size:clamp(15px,3vw,22px);font-variant-numeric:tabular-nums;min-height:3em;line-height:1.5}
+#bar{display:flex;gap:2px;width:min(100%,720px);height:4px}
+#bar i{background:currentColor;opacity:.15}
+#bar i.done{opacity:.45}#bar i.now{opacity:1}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#start{min-width:120px;background:var(--ink);color:var(--bg)}
+aside{position:fixed;top:0;bottom:0;right:0;width:min(360px,92vw);overflow-y:auto;background:var(--bg);box-shadow:-1px 0 0 #8884;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}
+aside.open{transform:none;visibility:visible}
+aside h2{font-size:15px;margin:24px 0 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0;font-size:14px}
+.row input,.row select{width:130px;background:transparent;border:0;border-bottom:1px solid #8886;padding:6px;text-align:right}
+#blocks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.block{border:2px solid #8883;border-radius:10px;padding:6px;text-align:center;font-variant-numeric:tabular-nums}
+.block.done{opacity:.4}.block.now{border-color:currentColor}
+.block button{border:0;padding:6px 12px}
+.block .go{display:block;width:100%}
+small{opacity:.7}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="top">
-    <p class="eyebrow">CONTROLE DE APRESENTAÇÃO</p>
-    <label for="end-time">A que horas você precisa encerrar?</label>
-    <div class="time-wrap">
-      <input id="end-time" type="time" aria-label="Horário de encerramento">
-      <button class="clear" id="clear" type="button" aria-label="Limpar horário" title="Limpar">×</button>
-    </div>
-  </header>
-  <main class="main" aria-live="off">
-    <div class="timer placeholder" id="timer">--:--:--</div>
-    <div class="caption" id="caption">DEFINA O HORÁRIO DE ENCERRAMENTO</div>
-  </main>
+<header><small id="clock"></small><button id="menu">Ajustes e slides</button></header>
+<main>
+<div id="timer" role="timer">00:00</div>
+<div id="caption"></div>
+<div id="slide"></div>
+<div id="bar"></div>
+</main>
+<nav>
+<button id="prev">Anterior</button>
+<button id="start">Iniciar</button>
+<button id="next">Próximo</button>
+<button id="reset">Reiniciar</button>
+</nav>
 </div>
+<aside id="drawer">
+<div class="row"><strong>Ajustes</strong><button id="close">Fechar</button></div>
+<label class="row">Contar por<select id="mode"><option value="dur">Duração</option><option value="end">Horário de término</option></select></label>
+<label class="row">Duração (min)<input id="dur" type="number" min="1" max="600" inputmode="numeric"></label>
+<label class="row">Encerrar às<input id="end" type="time"></label>
+<label class="row">Aviso amarelo (min)<input id="yellow" type="number" min="0" step="0.5" placeholder="auto 20%"></label>
+<label class="row">Aviso vermelho (min)<input id="red" type="number" min="0" step="0.5" placeholder="auto 10%"></label>
+<h2>Slides</h2>
+<label class="row">Quantidade<input id="n" type="number" min="0" max="100" inputmode="numeric"></label>
+<label class="row">Reserva para perguntas (min)<input id="qa" type="number" min="0" step="0.5"></label>
+<p><small>Toque no tempo de um bloco para ir ao slide. Use − e + para dar menos ou mais tempo a ele.</small></p>
+<div id="blocks"></div>
+<p><button id="full">Tela cheia</button></p>
+<p><small id="wake"></small></p>
+</aside>
 <script>
-(() => {
-  const input = document.getElementById('end-time');
-  const timer = document.getElementById('timer');
-  const caption = document.getElementById('caption');
-  const clear = document.getElementById('clear');
-  let deadline = null;
-  let interval = null;
-
-  const saved = (() => { try { return localStorage.getItem('presentation-end-time') || ''; } catch (_) { return ''; } })();
-  if (saved) input.value = saved;
-
-  function setDeadline() {
-    const value = input.value;
-    clear.classList.toggle('visible', Boolean(value));
-    try { value ? localStorage.setItem('presentation-end-time', value) : localStorage.removeItem('presentation-end-time'); } catch (_) {}
-    if (!value) {
-      deadline = null;
-      document.body.classList.remove('warning', 'finished');
-      timer.textContent = '--:--:--';
-      timer.classList.add('placeholder');
-      caption.textContent = 'DEFINA O HORÁRIO DE ENCERRAMENTO';
-      return;
+(()=>{
+const $=id=>document.getElementById(id);
+const KEY='tempo-v4';
+const s={mode:'dur',dur:20,end:'',yellow:'',red:'',n:10,qa:0,w:[],acc:0,at:null,total:0,cur:0,enter:0};
+try{Object.assign(s,JSON.parse(localStorage.getItem(KEY)))}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){}};
+const started=()=>s.at!==null||s.acc>0;
+const elapsed=()=>s.acc+(s.at!==null?Date.now()-s.at:0);
+function untilEnd(){
+  if(!s.end)return 0;
+  const [h,m]=s.end.split(':').map(Number),t=new Date();
+  t.setHours(h,m,0,0);
+  if(t<=Date.now())t.setDate(t.getDate()+1);
+  return t-Date.now();
+}
+const total=()=>started()?s.total:s.mode==='end'?untilEnd():s.dur*60000;
+function fmt(ms){
+  const t=Math.ceil(Math.abs(ms)/1000),h=Math.floor(t/3600),p=v=>String(v).padStart(2,'0');
+  return (h?h+':':'')+p(Math.floor(t/60)%60)+':'+p(t%60);
+}
+const sum=a=>a.reduce((x,v)=>x+v,0);
+function allocs(){
+  const talk=Math.max(0,total()-s.qa*60000);
+  const w=Array.from({length:s.n},(_,i)=>s.w[i]||1),all=sum(w);
+  return w.map(v=>talk*v/all);
+}
+function render(){
+  const T=total(),e=elapsed(),left=T-e,a=allocs();
+  const y=s.yellow!==''?s.yellow*60000:T*.2,r=s.red!==''?s.red*60000:T*.1;
+  const state=!started()?'':left<=0?'over':left<=r?'critical':left<=y?'warning':'';
+  if(document.body.className!==state){
+    document.body.className=state;
+    document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
+  }
+  $('timer').textContent=left<=-1000?'+'+fmt(Math.floor(-left/1000)*1000):fmt(Math.max(0,left));
+  $('caption').textContent={over:'Tempo excedido. Encerre agora.',critical:'Conclua',warning:'Comece a resumir'}[state]||(started()?(s.at===null?'Pausado':'Tempo restante'):'Pronto para começar');
+  $('clock').textContent='Agora '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('start').textContent=s.at!==null?(s.mode==='end'?'Em andamento':'Pausar'):started()?'Continuar':'Iniciar';
+  $('start').disabled=s.mode==='end'&&(s.at!==null||!s.end);
+  $('prev').hidden=$('next').hidden=!s.n;
+  $('prev').disabled=s.cur<=0;
+  $('next').disabled=s.cur>=s.n-1;
+  let info='';
+  if(s.n){
+    const before=sum(a.slice(0,s.cur)),here=a[s.cur],rest=here-(started()?e-s.enter:0);
+    info='Slide '+(s.cur+1)+' de '+s.n+' · '+(rest<0?'passou '+fmt(rest):fmt(rest)+' neste slide');
+    if(started()){
+      const talk=Math.max(0,T-s.qa*60000);
+      const pace=e>before+here?'Atrasado '+fmt(e-before-here):e<before?'Adiantado '+fmt(before-e):'No ritmo';
+      info+='<br><small>'+pace+' · '+fmt(Math.max(0,talk-e)/(s.n-s.cur))+' por slide restante</small>';
     }
-    const [hours, minutes] = value.split(':').map(Number);
-    const now = new Date();
-    const target = new Date(now);
-    target.setHours(hours, minutes, 0, 0);
-    if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
-    deadline = target.getTime();
-    timer.classList.remove('placeholder');
-    tick();
   }
-
-  function tick() {
-    if (deadline === null) return;
-    const remaining = Math.max(0, deadline - Date.now());
-    const totalSeconds = Math.ceil(remaining / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    timer.textContent = [hours, minutes, seconds].map(n => String(n).padStart(2, '0')).join(':');
-
-    const isFinished = remaining <= 0;
-    const isWarning = remaining > 0 && remaining <= 5 * 60 * 1000;
-    document.body.classList.toggle('warning', isWarning);
-    document.body.classList.toggle('finished', isFinished);
-    caption.textContent = isFinished ? 'TEMPO ENCERRADO' : isWarning ? 'FALTAM MENOS DE 5 MINUTOS' : 'TEMPO RESTANTE';
+  $('slide').innerHTML=info;
+  [...$('bar').children].forEach((el,i)=>el.className=i<s.cur?'done':i===s.cur?'now':'');
+  [...$('blocks').children].forEach((el,i)=>{
+    el.className='block'+(i<s.cur?' done':i===s.cur?' now':'');
+    el.querySelector('.go').textContent=(i+1)+' · '+fmt(a[i]);
+  });
+}
+function build(){
+  s.cur=Math.max(0,Math.min(s.cur,s.n-1));
+  $('blocks').innerHTML=Array.from({length:s.n},(_,i)=>'<div class="block" data-i="'+i+'"><button class="go"></button><button data-w="-0.25" aria-label="Menos tempo">−</button><button data-w="0.25" aria-label="Mais tempo">+</button></div>').join('');
+  $('bar').innerHTML='<i></i>'.repeat(s.n);
+  [...$('bar').children].forEach((el,i)=>el.style.flex=s.w[i]||1);
+  render();
+}
+function go(i){
+  if(i<0||i>=s.n||i===s.cur)return;
+  s.cur=i;s.enter=elapsed();save();render();
+}
+function toggle(){
+  if($('start').disabled)return;
+  if(s.at!==null){s.acc=elapsed();s.at=null}
+  else{
+    if(!started()){s.total=total();s.enter=0}
+    s.at=Date.now();
   }
-
-  input.addEventListener('change', setDeadline);
-  input.addEventListener('input', setDeadline);
-  clear.addEventListener('click', () => { input.value = ''; setDeadline(); });
-  if (saved) setDeadline();
-  interval = window.setInterval(tick, 250);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-  }
+  save();render();wake();
+}
+let armed=null;
+function disarm(){clearTimeout(armed);armed=null;$('reset').textContent='Reiniciar'}
+$('reset').onclick=()=>{
+  if(!armed&&started()){$('reset').textContent='Confirmar?';armed=setTimeout(disarm,3000);return}
+  disarm();Object.assign(s,{acc:0,at:null,total:0,cur:0,enter:0});save();render();
+};
+for(const id of ['mode','dur','end','yellow','red','n','qa']){
+  $(id).value=s[id];
+  $(id).onchange=()=>{
+    let v=$(id).value;
+    if(id==='dur')v=Math.min(600,Math.max(1,+v||20));
+    if(id==='n')v=Math.min(100,Math.max(0,Math.floor(+v)||0));
+    if(id==='qa')v=Math.max(0,+v||0);
+    s[id]=$(id).value=v;
+    if(['mode','dur','end'].includes(id)&&started()){
+      if(s.mode==='end'&&s.end){s.acc=0;s.at=Date.now();s.total=untilEnd();s.enter=0}
+      else if(id==='mode'){s.acc=0;s.at=null;s.enter=0}
+      else s.total=s.dur*60000;
+    }
+    save();build();
+  };
+}
+$('blocks').onclick=ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const i=+b.parentElement.dataset.i;
+  if(!b.dataset.w)return go(i);
+  s.w[i]=Math.max(.25,(s.w[i]||1)+Number(b.dataset.w));save();build();
+};
+$('start').onclick=toggle;
+$('prev').onclick=()=>go(s.cur-1);
+$('next').onclick=()=>go(s.cur+1);
+$('menu').onclick=()=>$('drawer').classList.add('open');
+$('close').onclick=()=>$('drawer').classList.remove('open');
+$('full').onclick=()=>{
+  if(document.fullscreenElement)document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.().catch(()=>{});
+};
+addEventListener('keydown',ev=>{
+  if(ev.key==='Escape')return $('drawer').classList.remove('open');
+  if(ev.target.closest('input,select'))return;
+  if(ev.key===' '&&!ev.target.closest('button')){ev.preventDefault();toggle()}
+  if(['ArrowRight','PageDown'].includes(ev.key)){ev.preventDefault();go(s.cur+1)}
+  if(['ArrowLeft','PageUp'].includes(ev.key)){ev.preventDefault();go(s.cur-1)}
+});
+let lock=null,asking=false;
+async function wake(){
+  if(!('wakeLock' in navigator)){$('wake').textContent='Este navegador não mantém a tela ligada. Desative o bloqueio automático do aparelho.';return}
+  if(asking||(lock&&!lock.released)||document.hidden)return;
+  asking=true;
+  try{
+    lock=await navigator.wakeLock.request('screen');
+    $('wake').textContent='A tela ficará ligada enquanto o app estiver visível.';
+    lock.addEventListener('release',()=>$('wake').textContent='Toque na tela para mantê-la ligada.');
+  }catch(_){$('wake').textContent='Não foi possível manter a tela ligada. Verifique o modo de economia de energia.'}
+  asking=false;
+}
+addEventListener('pointerdown',wake);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();render()}});
+build();wake();
+setInterval(render,250);
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script>
 </body>
