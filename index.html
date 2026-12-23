@@ -14,64 +14,83 @@ body.warning{--bg:#f3dfb9;--ink:#67491e}
 body.critical,body.over{--bg:#ead0cc;--ink:#71352e}
 *{box-sizing:border-box}
 body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"Segoe UI",sans-serif;transition:background .9s,color .9s}
-button,input,select{font:inherit;color:inherit}
-button{background:none;border:1px solid #8886;border-radius:99px;padding:10px 18px;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.3}
-.app{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(14px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
-header{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px}
-main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px}
-#timer{font-size:min(19vw,34vh,280px);font-weight:300;letter-spacing:-.06em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;border-radius:99px;min-width:48px;min-height:48px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.25}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.app{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 16px calc(8px + env(safe-area-inset-bottom))}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.7}
+main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px}
+#timer{font-size:min(19vw,32vh,280px);font-weight:300;letter-spacing:-.06em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
 #slide{font-size:clamp(15px,3vw,22px);font-variant-numeric:tabular-nums;min-height:3em;line-height:1.5}
 #bar{display:flex;gap:2px;width:min(100%,720px);height:4px}
-#bar i{background:currentColor;opacity:.15}
-#bar i.done{opacity:.45}#bar i.now{opacity:1}
-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#start{min-width:120px;background:var(--ink);color:var(--bg)}
-aside{position:fixed;top:0;bottom:0;right:0;width:min(360px,92vw);overflow-y:auto;background:var(--bg);box-shadow:-1px 0 0 #8884;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}
-aside.open{transform:none;visibility:visible}
-aside h2{font-size:15px;margin:24px 0 8px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0;font-size:14px}
-.row input,.row select{width:130px;background:transparent;border:0;border-bottom:1px solid #8886;padding:6px;text-align:right}
-#blocks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.block{border:2px solid #8883;border-radius:10px;padding:6px;text-align:center;font-variant-numeric:tabular-nums}
-.block.done{opacity:.4}.block.now{border-color:currentColor}
-.block button{border:0;padding:6px 12px}
-.block .go{display:block;width:100%}
+#bar i{background:currentColor;opacity:.15}#bar i.done{opacity:.45}#bar i.now{opacity:1}
+nav{display:flex;align-items:center;gap:36px}
+.side{width:64px;height:64px;border:1px solid #8885}
+#start{width:84px;height:84px;background:var(--ink);color:var(--bg)}
+#start svg{width:32px;height:32px}
+#start .pause,#start.on .play{display:none}#start.on .pause{display:inline}
+#reset{font-size:13px;padding:0 20px;margin-top:4px}
+#scrim{position:fixed;inset:0;background:#0004;opacity:0;visibility:hidden;transition:.25s}
+aside{position:fixed;top:0;bottom:0;right:0;width:min(380px,92vw);display:flex;flex-direction:column;background:var(--bg);border-radius:20px 0 0 20px;padding:calc(12px + env(safe-area-inset-top)) 18px env(safe-area-inset-bottom);transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}
+aside.open{transform:none;visibility:visible}aside.open+#scrim{opacity:1;visibility:visible}
+.head,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{min-height:60px;border-bottom:1px solid #8883;font-size:14px}
+.seg{display:flex;flex:1;gap:4px;padding:4px;background:#8882;border-radius:99px}
+.seg button{flex:1;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #0002;font-weight:600}
+.pane{flex:1;overflow-y:auto;padding:16px 0}
+.step{display:flex;align-items:center}
+.step button{border:1px solid #8885;font-size:22px;min-width:44px;min-height:44px}
+input{background:none;border:0;text-align:center;width:72px;font-size:20px;-moz-appearance:textfield;appearance:textfield}
+input::-webkit-inner-spin-button{display:none}
+input[type=time]{width:130px;appearance:auto}
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0}
+.chips button{min-width:0;border:1px solid #8885;font-size:14px}
+[data-mode=dur] .only-end,[data-mode=end] .only-dur{display:none}
+.block{display:flex;align-items:center;gap:6px;padding:6px 0;opacity:1}
+.block.done{opacity:.4}
+.go{flex:1;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:0 16px;border:1px solid #8884;border-radius:12px;font-variant-numeric:tabular-nums}
+.go i{position:absolute;left:0;bottom:0;height:3px;background:currentColor;opacity:.4}
+.now .go{background:var(--ink);color:var(--bg)}
+.block [data-w]{min-width:40px;font-size:20px}
+.wide{width:100%;border:1px solid #8885;margin-top:14px;font-size:14px}
 small{opacity:.7}
+@media(max-height:500px){main{gap:6px}#start{width:64px;height:64px}.side{width:52px;height:52px}#reset{min-height:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-<header><small id="clock"></small><button id="menu">Ajustes e slides</button></header>
-<main>
-<div id="timer" role="timer">00:00</div>
-<div id="caption"></div>
-<div id="slide"></div>
-<div id="bar"></div>
-</main>
+<header><span id="clock"></span><button id="menu" aria-label="Ajustes e slides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg></button></header>
+<main><div id="timer" role="timer">00:00</div><div id="caption"></div><div id="slide"></div><div id="bar"></div></main>
 <nav>
-<button id="prev">Anterior</button>
-<button id="start">Iniciar</button>
-<button id="next">Próximo</button>
-<button id="reset">Reiniciar</button>
+<button class="side" id="prev" aria-label="Slide anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="start" aria-label="Iniciar"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span><span class="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></span></button>
+<button class="side" id="next" aria-label="Próximo slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </nav>
+<button id="reset">Reiniciar</button>
 </div>
 <aside id="drawer">
-<div class="row"><strong>Ajustes</strong><button id="close">Fechar</button></div>
-<label class="row">Contar por<select id="mode"><option value="dur">Duração</option><option value="end">Horário de término</option></select></label>
-<label class="row">Duração (min)<input id="dur" type="number" min="1" max="600" inputmode="numeric"></label>
-<label class="row">Encerrar às<input id="end" type="time"></label>
-<label class="row">Aviso amarelo (min)<input id="yellow" type="number" min="0" step="0.5" placeholder="auto 20%"></label>
-<label class="row">Aviso vermelho (min)<input id="red" type="number" min="0" step="0.5" placeholder="auto 10%"></label>
-<h2>Slides</h2>
-<label class="row">Quantidade<input id="n" type="number" min="0" max="100" inputmode="numeric"></label>
-<label class="row">Reserva para perguntas (min)<input id="qa" type="number" min="0" step="0.5"></label>
-<p><small>Toque no tempo de um bloco para ir ao slide. Use − e + para dar menos ou mais tempo a ele.</small></p>
-<div id="blocks"></div>
-<p><button id="full">Tela cheia</button></p>
+<div class="head"><div class="seg"><button data-tab="time" aria-pressed="true">Tempo</button><button data-tab="slides" aria-pressed="false">Slides</button></div><button id="close" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<section class="pane" id="time">
+<input id="mode" type="hidden">
+<div class="seg"><button data-m="dur">Duração</button><button data-m="end">Término</button></div>
+<div class="only-dur"><div class="row"><label for="dur">Minutos</label><div class="step"><button data-step="dur:-1" aria-label="Diminuir">−</button><input id="dur" type="number" min="0" inputmode="decimal" ><button data-step="dur:1" aria-label="Aumentar">+</button></div></div><div class="chips"><button data-min="5">5</button><button data-min="10">10</button><button data-min="15">15</button><button data-min="20">20</button><button data-min="30">30</button><button data-min="45">45</button></div></div>
+<div class="row only-end"><label for="end">Encerrar às</label><input id="end" type="time"></div>
+<div class="row"><label for="yellow">Aviso amarelo (min)</label><div class="step"><button data-step="yellow:-0.5" aria-label="Diminuir">−</button><input id="yellow" type="number" min="0" inputmode="decimal" placeholder="auto"><button data-step="yellow:0.5" aria-label="Aumentar">+</button></div></div>
+<div class="row"><label for="red">Aviso vermelho (min)</label><div class="step"><button data-step="red:-0.5" aria-label="Diminuir">−</button><input id="red" type="number" min="0" inputmode="decimal" placeholder="auto"><button data-step="red:0.5" aria-label="Aumentar">+</button></div></div>
+<button class="wide" id="full">Tela cheia</button>
 <p><small id="wake"></small></p>
+</section>
+<section class="pane" id="slides" hidden>
+<div class="row"><label for="n">Quantidade</label><div class="step"><button data-step="n:-1" aria-label="Diminuir">−</button><input id="n" type="number" min="0" inputmode="decimal" ><button data-step="n:1" aria-label="Aumentar">+</button></div></div>
+<div class="row"><label for="qa">Perguntas (min)</label><div class="step"><button data-step="qa:-1" aria-label="Diminuir">−</button><input id="qa" type="number" min="0" inputmode="decimal" ><button data-step="qa:1" aria-label="Aumentar">+</button></div></div>
+<div id="blocks"></div>
+<button class="wide" id="even">Igualar tempos</button>
+</section>
 </aside>
+<div id="scrim"></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -110,9 +129,11 @@ function render(){
   $('timer').textContent=left<=-1000?'+'+fmt(Math.floor(-left/1000)*1000):fmt(Math.max(0,left));
   $('caption').textContent={over:'Tempo excedido. Encerre agora.',critical:'Conclua',warning:'Comece a resumir'}[state]||(started()?(s.at===null?'Pausado':'Tempo restante'):'Pronto para começar');
   $('clock').textContent='Agora '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  $('start').textContent=s.at!==null?(s.mode==='end'?'Em andamento':'Pausar'):started()?'Continuar':'Iniciar';
+  $('start').classList.toggle('on',s.at!==null);
+  $('start').setAttribute('aria-label',s.at!==null?'Pausar':started()?'Continuar':'Iniciar');
   $('start').disabled=s.mode==='end'&&(s.at!==null||!s.end);
-  $('prev').hidden=$('next').hidden=!s.n;
+  $('prev').style.visibility=$('next').style.visibility=s.n?'':'hidden';
+  $('reset').style.visibility=started()?'':'hidden';
   $('prev').disabled=s.cur<=0;
   $('next').disabled=s.cur>=s.n-1;
   let info='';
@@ -129,12 +150,16 @@ function render(){
   [...$('bar').children].forEach((el,i)=>el.className=i<s.cur?'done':i===s.cur?'now':'');
   [...$('blocks').children].forEach((el,i)=>{
     el.className='block'+(i<s.cur?' done':i===s.cur?' now':'');
-    el.querySelector('.go').textContent=(i+1)+' · '+fmt(a[i]);
+    el.querySelector('.n').textContent=i+1;
+    el.querySelector('.t').textContent=fmt(a[i]);
+    el.querySelector('i').style.width=100*a[i]/Math.max(...a,1)+'%';
   });
 }
 function build(){
   s.cur=Math.max(0,Math.min(s.cur,s.n-1));
-  $('blocks').innerHTML=Array.from({length:s.n},(_,i)=>'<div class="block" data-i="'+i+'"><button class="go"></button><button data-w="-0.25" aria-label="Menos tempo">−</button><button data-w="0.25" aria-label="Mais tempo">+</button></div>').join('');
+  $('blocks').innerHTML=Array.from({length:s.n},(_,i)=>'<div class="block" data-i="'+i+'"><button class="go"><span class="n"></span><span class="t"></span><i></i></button><button data-w="-0.25" aria-label="Menos tempo">−</button><button data-w="0.25" aria-label="Mais tempo">+</button></div>').join('');
+  $('drawer').dataset.mode=s.mode;
+  document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===s.mode));
   $('bar').innerHTML='<i></i>'.repeat(s.n);
   [...$('bar').children].forEach((el,i)=>el.style.flex=s.w[i]||1);
   render();
@@ -180,6 +205,23 @@ $('blocks').onclick=ev=>{
   if(!b.dataset.w)return go(i);
   s.w[i]=Math.max(.25,(s.w[i]||1)+Number(b.dataset.w));save();build();
 };
+$('drawer').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const d=b.dataset,put=(id,v)=>{$(id).value=v;$(id).onchange()};
+  if(d.tab){
+    for(const id of ['time','slides'])$(id).hidden=id!==d.tab;
+    document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  }
+  if(d.m)put('mode',d.m);
+  if(d.min)put('dur',d.min);
+  if(d.step){
+    const [id,delta]=d.step.split(':');
+    const auto=Math.round(total()*(id==='yellow'?.2:id==='red'?.1:0)/30000)/2;
+    put(id,Math.max(0,(s[id]===''?auto:Number(s[id]))+Number(delta)));
+  }
+});
+$('even').onclick=()=>{s.w=[];save();build()};
+$('scrim').onclick=()=>$('drawer').classList.remove('open');
 $('start').onclick=toggle;
 $('prev').onclick=()=>go(s.cur-1);
 $('next').onclick=()=>go(s.cur+1);
