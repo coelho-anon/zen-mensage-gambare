@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),KEY='tempo-v9';
-const novo=()=>({id:String(Date.now()),name:'',mode:'fix',min:20,end:'10:00',date:'',start:'09:30',warn:[5],slides:[]});
+let novo=()=>({id:String(Date.now()),name:'',mode:'fix',min:20,end:'10:00',date:'',start:'09:30',warn:[5],slides:[]});
 const s={p:novo(),list:[],lixo:[],run:null,skin:'min',theme:'dark',tour:false};
 try{Object.assign(s,JSON.parse(localStorage.getItem(KEY)))}catch(_){}
 s.lixo=s.lixo.filter(x=>Date.now()-x.del<15*864e5);
@@ -12,15 +12,15 @@ const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-d
 const d2=n=>String(n).padStart(2,'0');
 const ico=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const I={dur:ico('M12 8v5l3 2M9 2h6M12 5a8 8 0 100 16 8 8 0 000-16'),fim:ico('M5 22V3M5 4h13l-3 4 3 4H5'),lixo:ico('M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14'),olho:ico('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 100 6 3 3 0 000-6'),baixar:ico('M12 3v12M7 10l5 5 5-5M5 21h14'),enviar:ico('M12 16V4M7 9l5-5 5 5M5 20h14'),volta:ico('M15 5l-7 7 7 7')};
-const btn=(a,v,t,on,cls='',label='')=>`<button class="${cls}" data-a="${a}" data-v="${v}" aria-pressed="${!!on}" ${label?`aria-label="${label}"`:''}>${t}</button>`;
+let btn=(a,v,t,on,cls='',label='')=>`<button class="${cls}" data-a="${a}" data-v="${v}" aria-pressed="${!!on}" ${label?`aria-label="${label}"`:''}>${t}</button>`;
 const campo=(k,label,type,v,ph='')=>`<label class="campo">${label}<input data-k="${k}" type="${type}" value="${esc(v)}" placeholder="${ph}"></label>`;
 const relogioBtn=(k,label)=>`<div class="row"><span>${label}</span>${btn('relogio',k,s.p[k])}</div>`;
-const voltar=t=>`<div style="display:flex;gap:12px;align-items:center">${btn('ir','agenda',I.volta,0,'','Voltar')}<h1>${t}</h1></div>`;
-const nome=(x,i)=>esc((i+1)+' · '+(x.t||'Slide '+(i+1)));
+let voltar=t=>`<div style="display:flex;gap:12px;align-items:center">${btn('ir','agenda',I.volta,0,'','Voltar')}<h1>${t}</h1></div>`;
+let nome=(x,i)=>esc((i+1)+' · '+(x.t||'Slide '+(i+1)));
 const thumb=(x,i,attr='')=>`<span class="thumb" ${attr} style="${x.img?`background-image:url(${x.img})`:''}">${x.img?'':i+1}</span>`;
-const nav=()=>`<nav>${btn('modo','fix',I.dur+' Duração')}${btn('modo','end',I.fim+' Término')}${btn('ir','ajustes','•••',0,'','Ajustes')}</nav>`;
+let nav=()=>`<nav>${btn('modo','fix',I.dur+' Duração')}${btn('modo','end',I.fim+' Horário')}${btn('ir','ajustes','•••',0,'','Ajustes')}</nav>`;
 const instalada=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone;
-const baixar=t=>instalada()?'':btn('instalar','',I.baixar+t,0,'','Instalar o app');
+let baixar=t=>instalada()?'':btn('instalar','',I.baixar+t,0,'','Instalar o app');
 function aviso(t){const e=$('toast');e.textContent=t;e.className='ver';clearTimeout(e.t);e.t=setTimeout(()=>e.className='',3500)}
 function dlg(html,ligar){
   const d=$('dlg');d.innerHTML=html;d.showModal();
@@ -71,7 +71,7 @@ const views={
   preparar(){
     const p=s.p;
     return voltar('Preparar')+`<h2>Essencial</h2><small>Basta isto para um cronômetro.</small>
-    <div class="seg">${btn('tipo','fix',I.dur+' Duração',p.mode==='fix')}${btn('tipo','end',I.fim+' Término',p.mode==='end')}</div>`+
+    <div class="seg">${btn('tipo','fix',I.dur+' Duração',p.mode==='fix')}${btn('tipo','end',I.fim+' Horário',p.mode==='end')}</div>`+
     (p.mode==='fix'?campo('min','Minutos','number',p.min,'20'):relogioBtn('end','Terminar às'))+btn('ir','palco','Ir para o palco',0,'primary')+
     `<h2>Opcional</h2>`+campo('name','Nome da apresentação','text',p.name,'Reunião anual de vendas')+
     `<label class="upload">${I.enviar} Adicionar PowerPoint<input id="ppt" type="file" accept=".pptx"></label>
@@ -126,10 +126,10 @@ function atualizar(){
   }
   $('resta').textContent=mmss(T*sl[i].sec/soma-(e-antes));
 }
-const igualar=()=>{const n=s.p.slides.length;if(n){const sec=Math.max(30,Math.round(plano().total/1000/n));s.p.slides.forEach(x=>x.sec=sec)}};
+let igualar=()=>{const n=s.p.slides.length;if(n){const sec=Math.max(30,Math.round(plano().total/1000/n));s.p.slides.forEach(x=>x.sec=sec)}};
 function ajustar(n){
   n=Math.max(0,Math.min(100,Math.floor(n)||0));
-  s.p.slides=Array.from({length:n},(_,i)=>s.p.slides[i]||{t:'',sec:60});igualar();
+  s.p.slides=Array.from({length:n},(_,i)=>s.p.slides[i]||{t:'',sec:0});igualar();
 }
 let foto=0;
 const acoes={
@@ -166,7 +166,7 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('change',async ev=>{
   const el=ev.target,k=el.dataset.k;
   if(el.id==='ppt'){
-    try{const t=await lerPptx(el.files[0]);if(!t.length)throw 0;s.p.slides=t.map(x=>({...x,sec:60}));igualar();aviso(t.length+' slides adicionados.')}
+    try{const t=await lerPptx(el.files[0]);if(!t.length)throw 0;s.p.slides=t.map(x=>({...x,sec:0}));igualar();aviso(t.length+' slides adicionados.')}
     catch(_){await dizer('Não consegui ler o arquivo','Use um .pptx ou informe a quantidade de slides.')}
   }else if(el.id==='img'){if(el.files[0])s.p.slides[foto].img=await miniatura(el.files[0])}
   else if(k==='n')ajustar(el.value);
@@ -177,6 +177,5 @@ document.addEventListener('change',async ev=>{
 });
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e});
 document.addEventListener('visibilitychange',ligada);
-desenhar();ligada();setInterval(atualizar,500);
-if(!s.tour&&!s.run)tour();
+ligada();setInterval(()=>atualizar(),200);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
