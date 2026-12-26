@@ -7,4 +7,4 @@
 - sw.js: uso sem internet
 
 Envie o conteúdo desta pasta para a raiz do repositório, mantendo css/ e js/.
-Mantenha o manifest.webmanifest e os ícones que já estão lá.
+Os ícones e o manifest.webmanifest deste pacote substituem os antigos.
