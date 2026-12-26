@@ -79,3 +79,23 @@ main>*{position:relative;z-index:1}main>nav{position:sticky;bottom:0}
 .cena i{display:block;width:60%;height:24px;border-radius:8px;background:var(--ac);animation:pulsa 1.8s infinite alternate}.cena i:nth-child(2){animation-delay:.3s;background:#eab308}.cena i:nth-child(3){animation-delay:.6s;background:#ef4444}
 @keyframes pulsa{to{width:85%}}.pontos{text-align:center;letter-spacing:6px;color:var(--ac)}
 #volta{position:fixed;top:45%;z-index:20;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);display:none;align-items:center;justify-content:center;font-size:28px}
+
+/* revisão: alinhamento e temas */
+[data-skin=abs]{--r:24px;--ri:14px}
+.t-min,.t-abs{box-shadow:none!important;font-family:"Space Grotesk",-apple-system,"Segoe UI",sans-serif}.t-min{font-weight:500}
+nav button,.x,.item,.cal button,#olho{box-shadow:none!important}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+.item,.card>button{justify-content:flex-start}.t-min,.t-abs,.t-duo{justify-content:flex-start}
+.seg{flex-wrap:wrap}.seg button{min-width:64px}
+main>nav{box-shadow:0 20px 0 var(--bg)}.total{min-height:56px}
+main{overflow-anchor:none}
+.s{flex-shrink:0;min-height:32px}
+#olho{position:fixed;right:8px;top:42%;z-index:5;width:48px;height:72px;touch-action:none;background:var(--card);border:2px solid var(--ac)}
+#trilho{margin-right:40px}
+#peixe{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;gap:2px;padding:24px 72px 24px 24px;background:color-mix(in srgb,var(--bg) 92%,transparent);user-select:none}
+#peixe>div{flex:1 1 0;min-height:0;display:flex;align-items:center;gap:12px;overflow:hidden;background:var(--card);border-radius:8px;padding:0 12px;font-size:12px;white-space:nowrap;transition:flex-grow .12s,opacity .12s}
+#peixe .thumb{height:90%;width:auto;aspect-ratio:16/9}#peixe>.foco{background:var(--ink);color:var(--bg);font-size:18px}
+#pelicula{background:#0b0f0db8}#pelicula b{color:var(--c);text-shadow:none}#pelicula i{background:var(--c)}
+#fundo{border-top:0;box-shadow:inset 0 6px #fff6}
+#peixe .thumb{width:96px;aspect-ratio:auto;height:min(90%,54px);font-size:11px}#peixe b{overflow:hidden;text-overflow:ellipsis}
+#peixe{background:var(--bg)}#peixe>.foco .thumb{width:144px;height:81px}

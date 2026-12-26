@@ -103,7 +103,7 @@ function gota(de){
 function desenhar(){
   const h=document.documentElement,el=$('tela'),mesma=el.dataset.t===tela,y=el.scrollTop,a=document.querySelector('.cal .sel'),de=mesma&&a?{x:a.offsetLeft,y:a.offsetTop}:null;
   const pintar=()=>{h.dataset.skin=s.skin;h.dataset.theme=s.theme;el.className='';el.dataset.t=tela;el.innerHTML=views[tela]();el.scrollTop=mesma?y:0;atualizar();gota(de)};
-  !mesma&&document.startViewTransition?document.startViewTransition(pintar):pintar();
+  !mesma&&document.startViewTransition?document.startViewTransition(pintar).ready.catch(()=>{}):pintar();
 }
 function atualizar(){
   if(tela!=='palco'||!$('trilho'))return;
