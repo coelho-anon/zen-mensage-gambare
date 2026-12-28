@@ -18,7 +18,7 @@ function rolar(){
   });
 }
 voltar=t=>`<h1>${t}</h1>`;
-const barra=()=>`<nav>${btn('volta','',I.volta+' Voltar')}${btn('ir','agenda','Agenda')}${btn('ir','ajustes','Ajustes',tela==='ajustes')}</nav>`;
+let barra=()=>`<nav>${btn('volta','',I.volta+' Voltar')}${btn('ir','agenda','Agenda')}${btn('ir','ajustes','Ajustes',tela==='ajustes')}</nav>`;
 baixar=t=>instalada()?'':btn('instalar','',ico('M8 2h8a2 2 0 012 2v16a2 2 0 01-2 2H8a2 2 0 01-2-2V4a2 2 0 012-2M12 7v8M9 12l3 3 3-3M10 19h4')+(t||' Instalar'),0,'','Instalar o app');
 const agendaBase=views.agenda;views.agenda=()=>agendaBase().replace('<h1>Agenda</h1>','<h1><img src="./logo.png" alt="" width="40" height="40" style="vertical-align:-10px;border-radius:10px"> Agenda</h1>');
 views.preparar=()=>{
@@ -136,4 +136,4 @@ addEventListener('touchmove',e=>{
   $('tela').style.transform=`translateX(${(esq?1:-1)*p/4}px)`;
 },{passive:true});
 addEventListener('touchend',()=>{if(gx===null)return;$('volta').style.display='none';$('tela').style.transform='';if(dx>70)history.back();gx=null});
-desenhar();if(!s.tour&&!s.run)acoes.tour();
+desenhar();
