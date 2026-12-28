@@ -118,3 +118,11 @@ dialog .cal button{background:none}dialog .cal .faixa{background:color-mix(in sr
 #guia article i{width:160px;height:160px;border-radius:48px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 16%,var(--card));color:var(--ac)}#guia article svg{width:72px;height:72px;stroke-width:1.5}#guia h2{font-size:28px;margin:32px 0 8px}#guia p{color:var(--mute);margin:0}
 #guia .pontos{display:flex;justify-content:center;gap:8px}#guia .pontos b{width:8px;height:8px;border-radius:4px;background:var(--card);transition:.3s}#guia .pontos b.on{width:24px;background:var(--ac)}#guia .seg{background:none}
 #guia .x{z-index:2}
+.sanf>div>div{gap:16px}
+.slide{display:grid;grid-template-columns:1fr;gap:16px;padding:16px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--mute) 25%,transparent)}
+.slide>div{gap:12px;min-width:0}.slide .thumb{width:112px;height:63px;border-radius:8px}.slide>div>span:not(.thumb){font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slide>div+div{border-top:1px solid color-mix(in srgb,var(--mute) 20%,transparent);padding-top:16px}.slide button{width:48px;height:48px;padding:0;flex:none}.slide .tm{height:48px;width:104px}
+.conta{font-variant-numeric:tabular-nums;font-size:18px;color:var(--ac)}
+.dividir{min-height:52px;border:2px solid var(--ac);background:none;flex:none;transition:background .3s,color .3s}.dividir.feito{background:var(--ac);color:var(--on)}
+.brilho{animation:brilho .9s ease-out}@keyframes brilho{30%{border-color:var(--ac);box-shadow:0 0 0 5px color-mix(in srgb,var(--ac) 35%,transparent)}}
+.rodape{position:sticky;bottom:0;margin-top:auto;display:flex;flex-direction:column;gap:8px;flex:none;background:var(--bg);padding-top:8px;box-shadow:0 20px 0 var(--bg);z-index:3}.rodape>nav{display:flex}

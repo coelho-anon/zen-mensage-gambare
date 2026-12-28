@@ -2,7 +2,7 @@ const P={casa:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',x:'M6 6l12 12M18 6L6 18',eng
 const ic=n=>ico(P[n]);
 const em=h=>new Date(Date.now()+h*36e5).toTimeString().slice(0,5);
 const quando=x=>new Date(x.date+'T'+x.start);
-const proxima=()=>[...s.list].filter(x=>quando(x)>=Date.now()).sort((a,b)=>quando(a)-quando(b))[0];
+const proxima=()=>[...s.list].filter(x=>+quando(x)+x.min*6e4>=Date.now()).sort((a,b)=>quando(a)-quando(b))[0];
 const faltam=x=>{const n=Math.round((new Date(x.date+'T00:00')-new Date().setHours(0,0,0,0))/864e5);return n<1?'Hoje':n===1?'Amanhã':'Faltam '+n+' dias'};
 const br=d=>d.split('-').reverse().join('/');
 // calendário único: hoje pontilhado e faixa contínua até a próxima apresentação
@@ -16,7 +16,7 @@ const cartao=(x,del)=>`<div class="card"><button data-a="abrir" data-v="${x.id}"
 views.agenda=()=>{
   const x=proxima();
   return (x?`<section class="hero"><small>Próxima apresentação · <b>${faltam(x)}</b></small><h2>${esc(x.name||'Sem nome')}</h2><span>${br(x.date)} às ${x.start}</span>${btn('apresentar',x.id,ic('play')+' Apresentar',0,'primary')}</section>`:'<section class="hero"><small>Nenhuma apresentação marcada</small></section>')+
-  `<h1><img src="./logo.png" alt="" width="36" height="36"> Agenda</h1><div class="row">${btn('mes',-1,'‹')}${btn('meses','',mes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+' ▾')}${btn('mes',1,'›')}</div>${cal(mes,dia,'a')}${s.list.filter(i=>i.date===dia).map(i=>cartao(i,1)).join('')}${btn('nova','','+ Nova apresentação',0,'primary')}<nav>${btn('modo','fix',I.dur+' Duração')}${btn('modo','end',I.fim+' Horário')}${btn('ir','ajustes',ic('eng'),0,'','Ajustes')}</nav>`;
+  `<h1><img src="./logo.png" alt="" width="36" height="36"> Agenda</h1><div class="row">${btn('mes',-1,'‹')}${btn('meses','',mes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+' ▾')}${btn('mes',1,'›')}</div>${cal(mes,dia,'a')}${lista()}${btn('nova','','+ Nova apresentação',0,'primary')}<nav>${btn('modo','fix',I.dur+' Duração')}${btn('modo','end',I.fim+' Horário')}${btn('ir','ajustes',ic('eng'),0,'','Ajustes')}</nav>`;
 };
 barra=()=>`<nav>${btn('volta','',I.volta+' Voltar')}${btn('ir','agenda',ic('casa')+' Início')}${btn('ir','ajustes',ic('eng')+' Ajustes',tela==='ajustes')}</nav>`;
 let aberto=new Set(['slides']);
@@ -27,14 +27,39 @@ views.preparar=()=>{
   const T=plano().total,d=dist(T),extra=p.warn.filter(n=>![10,5,2].includes(n));
   const slides=p.slides.map((x,i)=>`<div class="slide ${x.off?'off':''}"><div>${thumb(x,i,`data-a="ver" data-v="${i}" role="button" aria-label="Ampliar slide"`)}<span>${nome(x,i)}</span></div><div><label>${ic('crono')}<input class="tm" data-t="${i}" aria-label="Tempo do slide" inputmode="numeric" data-id="s${i}" data-n="${d.auto}" placeholder="${mmss(d.auto)}" value="${x.sec?mmss(x.sec*1000):''}"></label><button data-olho="${i}" aria-label="${x.off?'Mostrar':'Ocultar'} slide">${ic(x.off?'ve':'nao')}</button>${btn('tira',i,I.lixo,0,'','Remover')}</div></div>`).join('');
   return `<h1>Preparar</h1><section class="bloco ess"><h2>Apresentação rápida</h2><div class="seg">${btn('tipo','fix',I.dur+' Duração',p.mode==='fix')}${btn('tipo','end',I.fim+' Horário',p.mode==='end')}</div>${p.mode==='fix'?campo('min','Minutos','number',p.min,'20'):relogioBtn('end','Terminar às')}<div class="total" data-id="total" data-n="${T}">${mmss(T)}</div>${btn('ir','palco',ic('play')+' Ir para o palco',0,'primary')}</section><h2 class="mute">Opcional</h2>`+
-  grupo('slides','Adicionar slides',p.slides.length+' slide(s)',`<label class="upload">${I.enviar} Adicionar PowerPoint<input id="ppt" type="file" accept=".pptx"></label><div class="row"><span>Quantidade</span>${btn('qtd',-1,'−')}<input data-k="n" type="number" class="tm" value="${p.slides.length}" aria-label="Quantidade de slides">${btn('qtd',1,'+')}</div>${d.passa?'<small class="erro">Os tempos passam do total e serão reduzidos.</small>':''}${slides}${btn('dividir','','Dividir o tempo igualmente')}`)+
+  grupo('slides','Adicionar slides',p.slides.length+' slide(s)',`<label class="upload">${I.enviar} Adicionar PowerPoint<input id="ppt" type="file" accept=".pptx"></label><div class="row"><span>Quantidade</span>${btn('qtd',-1,'−')}<input data-k="n" type="number" class="tm" value="${p.slides.length}" aria-label="Quantidade de slides">${btn('qtd',1,'+')}</div>${d.passa?'<small class="erro">Os tempos passam do total e serão reduzidos.</small>':''}`)+(p.slides.length?grupo('lista','Slides',`<b class="conta" data-conta="${p.slides.length}">${p.slides.length}</b> adicionado(s)`,slides+`<button class="dividir" data-dividir>Dividir o tempo igualmente</button>`):'')+
   grupo('avisos','Notificar',p.warn.length+' aviso(s)',`<small>Quando faltar (marque quantos quiser)</small><div class="opcs">${[10,5,2,...extra].map(n=>marca('avisar',n,'',n+' min',p.warn.includes(n))).join('')}${btn('outro','','+ Outro')}</div><small>Como avisar</small><div class="opcs">${marca('flag','som','som','Som',p.som)}${marca('flag','cor','cor','Cores',p.cor!==false)}${navigator.vibrate&&matchMedia('(pointer:coarse)').matches?marca('flag','vib','vib','Vibrar',p.vib):''}</div>`)+
-  grupo('agenda','Agendar',p.date?br(p.date):'Sem data',`${campo('name','Nome','text',p.name,'Reunião anual de vendas')}<div class="row"><span>Data</span>${btn('calendario','',p.date?br(p.date):'Escolher')}</div>${relogioBtn('start','Começa às')}${btn('agendar','',ic('salvar')+' Salvar na agenda',0,'salvar')}`)+
-  `<nav>${btn('ir','agenda',ic('casa')+' Início')}${btn('cancelar','',ic('x')+' Cancelar')}${btn('ir','ajustes',ic('eng'),0,'','Ajustes')}</nav>`;
+  grupo('agenda','Agendar',p.date?br(p.date):'Sem data',`${campo('name','Nome','text',p.name,'Reunião anual de vendas')}<div class="row"><span>Data</span>${btn('calendario','',p.date?br(p.date):'Escolher')}</div>${relogioBtn('start','Começa às')}`)+
+  `<div class="rodape">${btn('agendar','',ic('salvar')+(s.list.some(x=>x.id===p.id)?' Salvar alterações':' Salvar na agenda'),0,'salvar')}<nav>${btn('ir','agenda',ic('casa')+' Início')}${btn('cancelar','',ic('x')+' Cancelar')}${btn('ir','ajustes',ic('eng'),0,'','Ajustes')}</nav></div>`;
 };
 const relogioBase=acoes.relogio;acoes.relogio=async k=>{const a=s.p[k];await relogioBase(k);if(k==='end'&&s.p.end!==a)s.p.fixado=true};
 acoes.tipo=v=>{s.p.mode=v};
-acoes.apresentar=v=>{if(!s.run)s.p={...structuredClone(s.list.find(x=>x.id===v)),fixado:true};tela='palco'};
+const mais=(h,m)=>{const[a,b]=h.split(':').map(Number),t=(a*60+b+m)%1440;return d2(t/60|0)+':'+d2(t%60)};
+function lista(){
+  const doDia=s.list.filter(x=>x.date===dia),itens=doDia.length?doDia:s.list.filter(x=>+quando(x)+x.min*6e4>=Date.now());
+  itens.sort((a,b)=>quando(a)-quando(b));
+  return itens.length?`<small>${doDia.length?'Neste dia':'Próximas'}</small>`+itens.map(x=>cartao(x,1)).join(''):'';
+}
+// apresentação agendada: vale a duração; começando atrasado, o fim continua o mesmo
+acoes.apresentar=v=>{
+  if(!s.run){
+    const x=structuredClone(s.list.find(i=>i.id===v)),ini=+quando(x),agora=Date.now();
+    const atrasada=agora>ini&&agora<ini+x.min*6e4;
+    s.p={...x,fixado:true,mode:atrasada?'end':'fix',end:mais(x.start,x.min)};
+  }
+  tela='palco';
+};
+acoes.agendar=async()=>{
+  const p=s.p;
+  if(!p.date){await acoes.calendario();if(!p.date)return}
+  if(p.mode==='end'){
+    const[a,b]=p.start.split(':').map(Number),[c,d]=p.end.split(':').map(Number),min=c*60+d-a*60-b;
+    if(min<=0)return dizer('Confira os horários',`O término (${p.end}) precisa ser depois do início (${p.start}).`);
+    p.min=min;
+  }else p.end=mais(p.start,p.min);
+  s.list=s.list.filter(x=>x.id!==p.id).concat(structuredClone(p));
+  dia=p.date;mes=new Date(dia+'T12:00');tela='agenda';aviso('Apresentação salva na agenda.');
+};
 acoes.cancelar=async()=>{if(await confirmar('Cancelar o preparo?','O que não foi salvo será descartado.','Descartar')){s.p=novo();tela='agenda'}};
 acoes.calendario=async()=>{
   let m=new Date((s.p.date||dia)+'T12:00');
@@ -79,4 +104,24 @@ acoes.tour=()=>{
   g.ontouchend=e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)ir(Math.min(passos.length-1,i+(d<0?1:-1)))};
   ir(0);
 };
+// o número do slide no palco é o mesmo do preparo, mesmo com slides ocultos
+nome=(x,i)=>{const k=s.p.slides.indexOf(x),n=(k<0?i:k)+1;return esc(n+' · '+(x.t||'Slide '+n))};
+const novoBase=novo;novo=()=>({...novoBase(),start:new Date().getHours()<23?d2(new Date().getHours()+1)+':00':'23:59'});
+let contado=0;
+const antes=desenhar;
+desenhar=()=>{antes();setTimeout(()=>{
+  const el=document.querySelector('[data-conta]');if(!el)return;
+  const ate=+el.dataset.conta,de=contado,t0=performance.now();contado=ate;if(de===ate)return;
+  const passo=t=>{const q=Math.min(1,(t-t0)/800);el.textContent=Math.max(1,Math.round(de+(ate-de)*(1-(1-q)**2)));if(q<1&&el.isConnected)requestAnimationFrame(passo)};requestAnimationFrame(passo);
+},30)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-dividir]');if(!b)return;
+  const d=dist(plano().total);
+  d.sl.forEach((x,i)=>ult['s'+s.p.slides.indexOf(x)]=d.ms[i]);
+  s.p.slides.forEach(x=>x.sec=0);salvar();
+  const novoTempo=dist(plano().total).auto;
+  document.querySelectorAll('input[data-t]').forEach(c=>{c.value='';c.dataset.n=novoTempo;c.classList.remove('brilho');void c.offsetWidth;c.classList.add('brilho')});
+  rolar();b.classList.add('feito');b.innerHTML=ic('ok')+' Tempo dividido: '+mmss(novoTempo)+' por slide';
+  setTimeout(()=>{b.classList.remove('feito');b.textContent='Dividir o tempo igualmente'},2200);
+});
 desenhar();if(!s.tour&&!s.run)acoes.tour();
