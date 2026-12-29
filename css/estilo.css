@@ -126,3 +126,14 @@ dialog .cal button{background:none}dialog .cal .faixa{background:color-mix(in sr
 .dividir{min-height:52px;border:2px solid var(--ac);background:none;flex:none;transition:background .3s,color .3s}.dividir.feito{background:var(--ac);color:var(--on)}
 .brilho{animation:brilho .9s ease-out}@keyframes brilho{30%{border-color:var(--ac);box-shadow:0 0 0 5px color-mix(in srgb,var(--ac) 35%,transparent)}}
 .rodape{position:sticky;bottom:0;margin-top:auto;display:flex;flex-direction:column;gap:8px;flex:none;background:var(--bg);padding-top:8px;box-shadow:0 20px 0 var(--bg);z-index:3}.rodape>nav{display:flex}
+/* auditoria */
+svg{flex-shrink:0}
+.row>span{min-width:88px}
+.x{width:48px;height:48px;min-height:48px;min-width:48px}
+.cal button{min-height:44px}
+dialog{padding:20px 16px}.grade{gap:4px}dialog [data-d]{width:calc(50% - 4px)}
+[data-skin=duo][data-theme=light]{--ac:#2f7a00}
+.s{max-height:64px}
+main{scroll-padding-bottom:180px}
+.campo{color:var(--ink)}
+dialog{padding-top:64px}

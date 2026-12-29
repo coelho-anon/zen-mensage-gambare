@@ -124,4 +124,12 @@ document.addEventListener('click',e=>{
   rolar();b.classList.add('feito');b.innerHTML=ic('ok')+' Tempo dividido: '+mmss(novoTempo)+' por slide';
   setTimeout(()=>{b.classList.remove('feito');b.textContent='Dividir o tempo igualmente'},2200);
 });
+const salva=()=>s.list.some(x=>x.id===s.p.id);
+// atalho da agenda nunca reaproveita (nem sobrescreve) uma apresentação salva
+acoes.modo=v=>{if(s.run){tela='palco';return}if(salva())s.p=novo();s.p.mode=v;tela='preparar'};
+const apresentarBase=acoes.apresentar;acoes.apresentar=v=>{if(s.run&&s.p.id!==v)aviso('Encerre a apresentação em andamento primeiro.');apresentarBase(v)};
+const agendarBase=acoes.agendar;acoes.agendar=async()=>{
+  if(s.p.date&&!salva()&&+quando(s.p)+s.p.min*6e4<Date.now()&&!await confirmar('Data no passado','Este horário já passou. Salvar mesmo assim?','Salvar'))return;
+  await agendarBase();
+};
 desenhar();if(!s.tour&&!s.run)acoes.tour();
