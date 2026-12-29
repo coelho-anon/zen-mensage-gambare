@@ -129,7 +129,7 @@ addEventListener('popstate',async ev=>{
 });
 document.body.insertAdjacentHTML('beforeend','<div id="volta">‹</div>');
 let gx=null,gy=0,dx=0;
-addEventListener('touchstart',e=>{const t=e.touches[0];gx=!e.target.closest('#olho')&&(t.clientX<28||(tela!=='palco'&&t.clientX>innerWidth-28))?t.clientX:null;gy=t.clientY;dx=0},{passive:true});
+addEventListener('touchstart',e=>{const t=e.touches[0];gx=!e.target.closest('#lente,#trilho,#seg')&&(t.clientX<28||(tela!=='palco'&&t.clientX>innerWidth-28))?t.clientX:null;gy=t.clientY;dx=0},{passive:true});
 addEventListener('touchmove',e=>{
   if(gx===null)return;const t=e.touches[0];dx=Math.abs(t.clientX-gx);if(Math.abs(t.clientY-gy)>dx)return;
   const v=$('volta'),esq=gx<innerWidth/2,p=Math.min(dx,90);v.style.display='flex';v.style.left=esq?p-48+'px':'';v.style.right=esq?'':p-48+'px';v.style.transform=`scale(${dx>70?1.2:1})`;
